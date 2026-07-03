@@ -1,0 +1,110 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Helper to check if user is logged in
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    // Helper to check if the document belongs to the authenticated user
+    function isOwner() {
+      return isAuthenticated() && resource.data.userId == request.auth.uid;
+    }
+
+    // Helper to check if a string is a valid ID
+    function isValidId(id) {
+      return id is string && id.size() > 0 && id.size() <= 128;
+    }
+
+    // Validation for Strategy
+    function isValidStrategy(data) {
+      return data.keys().hasAll(['id', 'name', 'description', 'createdAt', 'userId'])
+        && data.id is string
+        && data.name is string
+        && data.name.size() > 0
+        && data.name.size() <= 100
+        && data.description is string
+        && data.description.size() <= 1000
+        && data.createdAt is string
+        && data.userId == request.auth.uid;
+    }
+
+    // Validation for ChecklistItem
+    function isValidChecklistItem(data) {
+      return data.keys().hasAll(['id', 'strategyId', 'label', 'category', 'isRequired', 'userId'])
+        && data.id is string
+        && data.strategyId is string
+        && data.label is string
+        && data.label.size() > 0
+        && data.label.size() <= 200
+        && data.category is string
+        && (data.category == 'Structure' || data.category == 'Timing' || data.category == 'Signal' || data.category == 'Gestion')
+        && data.isRequired is bool
+        && data.userId == request.auth.uid;
+    }
+
+    // Validation for Trade
+    function isValidTrade(data) {
+      return data.keys().hasAll([
+        'id', 'strategyId', 'pair', 'direction', 'entryTime', 'riskPct', 'capital',
+        'entryPrice', 'stopLoss', 'takeProfit', 'initialRR', 'candlePattern',
+        'checkedItemIds', 'isChecklistPerfect', 'status', 'userId'
+      ])
+        && data.id is string
+        && data.strategyId is string
+        && data.pair is string
+        && (data.direction == 'BUY' || data.direction == 'SELL')
+        && data.entryTime is string
+        && data.riskPct is number
+        && data.riskPct >= 0 && data.riskPct <= 100.0
+        && data.capital is number
+        && data.entryPrice is number
+        && data.stopLoss is number
+        && data.takeProfit is number
+        && data.initialRR is number
+        && data.candlePattern is string
+        && data.checkedItemIds is list
+        && data.isChecklistPerfect is bool
+        && (data.status == 'ACTIVE' || data.status == 'ACTIVE_BE' || data.status == 'CLOSED_TP' || data.status == 'CLOSED_SL' || data.status == 'CLOSED_MANUAL')
+        && data.userId == request.auth.uid;
+    }
+
+    // Validation for Settings
+    function isValidSettings(data) {
+      return data.keys().hasAll(['capital', 'userId'])
+        && data.capital is number
+        && data.capital >= 0
+        && data.userId == request.auth.uid;
+    }
+
+    match /strategies/{strategyId} {
+      allow get: if isAuthenticated() && (resource == null || resource.data.userId == request.auth.uid);
+      allow list: if isAuthenticated() && resource.data.userId == request.auth.uid;
+      allow create: if isAuthenticated() && isValidId(strategyId) && isValidStrategy(request.resource.data);
+      allow update: if isAuthenticated() && resource.data.userId == request.auth.uid && isValidStrategy(request.resource.data);
+      allow delete: if isAuthenticated() && resource.data.userId == request.auth.uid;
+    }
+
+    match /checklistItems/{itemId} {
+      allow get: if isAuthenticated() && (resource == null || resource.data.userId == request.auth.uid);
+      allow list: if isAuthenticated() && resource.data.userId == request.auth.uid;
+      allow create: if isAuthenticated() && isValidId(itemId) && isValidChecklistItem(request.resource.data);
+      allow update: if isAuthenticated() && resource.data.userId == request.auth.uid && isValidChecklistItem(request.resource.data);
+      allow delete: if isAuthenticated() && resource.data.userId == request.auth.uid;
+    }
+
+    match /trades/{tradeId} {
+      allow get: if isAuthenticated() && (resource == null || resource.data.userId == request.auth.uid);
+      allow list: if isAuthenticated() && resource.data.userId == request.auth.uid;
+      allow create: if isAuthenticated() && isValidId(tradeId) && isValidTrade(request.resource.data);
+      allow update: if isAuthenticated() && resource.data.userId == request.auth.uid && isValidTrade(request.resource.data);
+      allow delete: if isAuthenticated() && resource.data.userId == request.auth.uid;
+    }
+
+    match /settings/{settingsId} {
+      allow get: if isAuthenticated() && settingsId == request.auth.uid;
+      allow create, update: if isAuthenticated() && settingsId == request.auth.uid && isValidSettings(request.resource.data);
+      allow delete: if isAuthenticated() && settingsId == request.auth.uid;
+    }
+  }
+}

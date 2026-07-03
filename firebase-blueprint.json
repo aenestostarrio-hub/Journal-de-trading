@@ -1,0 +1,100 @@
+{
+  "entities": {
+    "Strategy": {
+      "title": "Strategy",
+      "description": "Trading strategy with custom description and checklist items",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "description": { "type": "string" },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["id", "name", "description", "createdAt"]
+    },
+    "ChecklistItem": {
+      "title": "ChecklistItem",
+      "description": "Criteria checklist item for a specific strategy",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "strategyId": { "type": "string" },
+        "label": { "type": "string" },
+        "category": { "type": "string", "enum": ["Structure", "Timing", "Signal", "Gestion"] },
+        "isRequired": { "type": "boolean" }
+      },
+      "required": ["id", "strategyId", "label", "category", "isRequired"]
+    },
+    "Trade": {
+      "title": "Trade",
+      "description": "A trading position with management metrics and checklist verification",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "strategyId": { "type": "string" },
+        "pair": { "type": "string" },
+        "direction": { "type": "string", "enum": ["BUY", "SELL"] },
+        "entryTime": { "type": "string" },
+        "riskPct": { "type": "number" },
+        "capital": { "type": "number" },
+        "entryPrice": { "type": "number" },
+        "stopLoss": { "type": "number" },
+        "takeProfit": { "type": "number" },
+        "initialRR": { "type": "number" },
+        "candlePattern": { "type": "string" },
+        "checkedItemIds": { "type": "array" },
+        "isChecklistPerfect": { "type": "boolean" },
+        "status": { "type": "string", "enum": ["ACTIVE", "ACTIVE_BE", "CLOSED_TP", "CLOSED_SL", "CLOSED_MANUAL"] },
+        "exitPrice": { "type": "number" },
+        "exitTime": { "type": "string" },
+        "pnlPct": { "type": "number" },
+        "pnlAmount": { "type": "number" },
+        "closeReason": { "type": "string" }
+      },
+      "required": [
+        "id",
+        "strategyId",
+        "pair",
+        "direction",
+        "entryTime",
+        "riskPct",
+        "capital",
+        "entryPrice",
+        "stopLoss",
+        "takeProfit",
+        "initialRR",
+        "candlePattern",
+        "checkedItemIds",
+        "isChecklistPerfect",
+        "status"
+      ]
+    },
+    "Settings": {
+      "title": "Settings",
+      "description": "Global user or application settings",
+      "type": "object",
+      "properties": {
+        "capital": { "type": "number" }
+      },
+      "required": ["capital"]
+    }
+  },
+  "firestore": {
+    "strategies/{strategyId}": {
+      "schema": "Strategy",
+      "description": "Trading strategies collection"
+    },
+    "checklistItems/{itemId}": {
+      "schema": "ChecklistItem",
+      "description": "Checklist items for strategies"
+    },
+    "trades/{tradeId}": {
+      "schema": "Trade",
+      "description": "Trading positions"
+    },
+    "settings/{settingsId}": {
+      "schema": "Settings",
+      "description": "User account settings"
+    }
+  }
+}

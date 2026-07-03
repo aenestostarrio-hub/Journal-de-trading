@@ -1,0 +1,32 @@
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Space Grotesk", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  /* Custom Cyberpunk Colors */
+  --color-[#0B0E11]: #0B0E11;
+  --color-cyber-dark: #0B0E11;
+  --color-cyber-accent: #26a69a; /* TradingView green */
+  --color-cyber-purple: #8b5cf6; /* Premium violet */
+}
+
+/* Custom styles for glow effect and backgrounds */
+.cyber-glow {
+  box-shadow: 0 0 20px rgba(38, 166, 154, 0.2);
+}
+
+.cyber-glow-hover:hover {
+  box-shadow: 0 0 25px rgba(38, 166, 154, 0.45);
+}
+
+.cyber-glow-purple {
+  box-shadow: 0 0 20px rgba(139, 92, 246, 0.2);
+}
+
+.cyber-glow-purple-hover:hover {
+  box-shadow: 0 0 25px rgba(139, 92, 246, 0.45);
+}
+

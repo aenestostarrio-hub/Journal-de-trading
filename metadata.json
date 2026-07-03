@@ -1,0 +1,6 @@
+{
+  "name": "Journal de Trading & Discipline",
+  "description": "Application de journal de trading et de suivi de discipline stricte avec checklist d'entrée Sniper Lock, suivi de trades actifs et statistiques de performance avancées.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
